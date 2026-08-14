@@ -1,0 +1,9 @@
+LOCAL URLS (when folder is C:\xampp\htdocs\vlc)
+=================================================
+Website:      http://localhost/vlc/
+Admin Login:  http://localhost/vlc/admin/
+Installer:    http://localhost/vlc/install/
+phpMyAdmin:   http://localhost/phpmyadmin/
+
+Admin credentials are NOT hard-coded.
+You create the first admin email/password on the installer page.

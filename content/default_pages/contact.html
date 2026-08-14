@@ -1,0 +1,60 @@
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Contact Us</span></div>
+    <h1>Contact Us</h1>
+    <p>Refer a student, book a consultation or ask our team about alternative provision, qualifications and learner support.</p>
+  </div>
+</section>
+<section class="section bg-soft">
+  <div class="container contact-grid">
+    <aside class="contact-info">
+      <span class="eyebrow" style="color:#9ad7ef">Get in Touch With Us</span>
+      <h2>We’re happy to support you every step of the way.</h2>
+      <div class="contact-row"><i class="contact-icon-svg"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s6-5.3 6-11a6 6 0 1 0-12 0c0 5.7 6 11 6 11Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><strong>Office</strong><span>{{address}}</span></div></div>
+      <div class="contact-row"><i class="contact-icon-svg"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><strong>Working Hours</strong><span>{{working_hours}}</span></div></div>
+      <div class="contact-row"><i class="contact-icon-svg"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h3l1.2 4-2 1.5c1 2.5 2.8 4.3 5.3 5.3l1.5-2L20 14v3c0 1.7-1.3 3-3 3C9.8 20 4 14.2 4 7c0-1.7 1.3-3 3-3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><strong>Mobile</strong><a href="tel:07848288111">{{mobile_phone}}</a></div></div>
+      <div class="contact-row"><i class="contact-icon-svg"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h3l1.2 4-2 1.5c1 2.5 2.8 4.3 5.3 5.3l1.5-2L20 14v3c0 1.7-1.3 3-3 3C9.8 20 4 14.2 4 7c0-1.7 1.3-3 3-3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><strong>Main Reception</strong><a href="tel:01217164247">{{main_phone}}</a></div></div>
+      <div class="contact-row"><i class="contact-icon-svg"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><strong>Email</strong><a href="mailto:{{contact_email}}">{{contact_email}}</a></div></div>
+    </aside>
+    <div class="contact-form multi-step-shell">
+      <span class="eyebrow">Send a Message</span>
+      <div class="form-heading-row"><div><h2 class="section-title sm">Tell us how we can help.</h2><p>Three short steps, with your details kept together before you submit.</p></div><span class="form-step-count"><b data-form-current>1</b>/3</span></div>
+      <div class="form-progress" aria-hidden="true"><i data-form-progress></i></div>
+      <form data-contact-form novalidate>
+        <section class="form-step is-active" data-form-step="1" aria-label="Organisation and contact details">
+          <div class="step-kicker">Step 01 · Referrer details</div>
+          <div class="form-grid">
+            <div class="field"><label for="organisation">Organisation</label><input id="organisation" name="organisation" type="text" placeholder="School, local authority or service" required></div>
+            <div class="field"><label for="name">Contact name</label><input id="name" name="name" type="text" placeholder="Your name" required></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" placeholder="you@example.com" required></div>
+            <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" placeholder="Phone number" required></div>
+          </div>
+          <div class="form-nav"><span></span><button class="btn btn-primary" type="button" data-form-next>Continue →</button></div>
+        </section>
+        <section class="form-step" data-form-step="2" aria-label="Student referral details">
+          <div class="step-kicker">Step 02 · Student details</div>
+          <div class="form-grid">
+            <div class="field"><label for="studentInitials">Student initials</label><input id="studentInitials" name="studentInitials" type="text" placeholder="Initials only" required></div>
+            <div class="field"><label for="yearGroup">Year group</label><select id="yearGroup" name="yearGroup" required><option value="">Choose year group</option><option>Year 7</option><option>Year 8</option><option>Year 9</option><option>Year 10</option><option>Year 11</option><option>Year 12</option><option>Year 13</option><option>Other / post-16</option></select></div>
+            <div class="field full"><label for="referralReason">Reason for referral</label><textarea id="referralReason" name="referralReason" placeholder="Briefly describe the learner's current circumstances and support needs" required></textarea></div>
+          </div>
+          <div class="form-nav"><button class="btn btn-outline" type="button" data-form-prev>← Back</button><button class="btn btn-primary" type="button" data-form-next>Continue →</button></div>
+        </section>
+        <section class="form-step" data-form-step="3" aria-label="Desired outcomes and submit">
+          <div class="step-kicker">Step 03 · Desired outcomes</div>
+          <div class="form-grid">
+            <div class="field full"><label for="desiredOutcomes">Desired outcomes</label><textarea id="desiredOutcomes" name="desiredOutcomes" placeholder="For example: re-engagement, attendance, GCSE preparation, Functional Skills or reintegration" required></textarea></div>
+            <div class="field"><label for="contactMethod">Preferred contact</label><select id="contactMethod" name="contactMethod"><option>Email</option><option>Phone</option><option>Either is fine</option></select></div>
+            <div class="field"><label for="enquiryType">Enquiry type</label><select id="enquiryType" name="enquiryType"><option>Student referral</option><option>Book a consultation</option><option>Qualifications / exam centre</option><option>General enquiry</option></select></div>
+            <div class="field full consent-field"><label><input type="checkbox" name="consent" required> <span>I agree that VLC can use these details to respond to this referral or enquiry.</span></label></div>
+          </div>
+          <div class="form-nav"><button class="btn btn-outline" type="button" data-form-prev>← Back</button><button class="btn btn-primary" type="submit">Submit Referral</button></div>
+        </section>
+        <div class="form-message" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+  <div class="container map-card">
+    <div><span class="eyebrow">Birmingham</span><strong>{{address_short_html}}</strong><p class="text-muted">Open the live location in Google Maps when you need directions.</p><a class="btn btn-secondary" href="https://maps.google.com/?q=Birmingham+B1+3NJ" target="_blank" rel="noopener">Open in Google Maps</a></div>
+  </div>
+</section>

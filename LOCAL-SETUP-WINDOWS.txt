@@ -1,0 +1,120 @@
+VIRTUAL LEARNING COLLEGE — LOCAL WINDOWS / XAMPP SETUP
+======================================================
+
+RECOMMENDED FOLDER
+------------------
+Copy this complete folder to:
+C:\xampp\htdocs\vlc
+
+START SERVICES
+--------------
+Open XAMPP Control Panel and start:
+1. Apache
+2. MySQL
+
+YOUR DATABASE
+-------------
+You said the database already exists. In phpMyAdmin the screenshot shows it as:
+vlc
+
+Default XAMPP database details are usually:
+Host: localhost
+Port: 3306
+Database: vlc
+Username: root
+Password: leave blank
+
+If you changed the MySQL root password, enter that password instead.
+
+INSTALL THE BACKEND
+-------------------
+Open this URL in your browser:
+http://localhost/vlc/install/
+
+Fill in:
+Database host: localhost
+Database port: 3306
+Database name: vlc
+Database username: root
+Database password: blank on default XAMPP
+Website base URL: http://localhost/vlc
+Admin name: your name
+Admin email: the email you want to use to log in
+Admin password: choose at least 10 characters
+
+Then click Install Backend.
+The installer automatically creates all required tables inside the existing vlc database.
+You do NOT need to import a SQL file manually.
+
+IMPORTANT URLS
+--------------
+Website:
+http://localhost/vlc/
+
+Admin login:
+http://localhost/vlc/admin/
+
+Installer:
+http://localhost/vlc/install/
+
+phpMyAdmin:
+http://localhost/phpmyadmin/
+
+COMMAND PROMPT — CONNECT TO MYSQL
+---------------------------------
+If XAMPP is installed in C:\xampp, open Command Prompt and run:
+
+cd /d C:\xampp\mysql\bin
+mysql.exe -u root -p
+
+If your XAMPP root user has no password, press Enter when it asks for a password.
+Then run these MySQL commands:
+
+SHOW DATABASES;
+USE vlc;
+SHOW TABLES;
+
+After you run the website installer, SHOW TABLES; will display the VLC backend tables.
+To leave MySQL:
+
+exit
+
+OPTIONAL DATABASE TEST FROM CMD
+-------------------------------
+You can test the database directly with:
+
+C:\xampp\mysql\bin\mysql.exe -u root -e "USE vlc; SHOW TABLES;"
+
+If root has a password, use:
+
+C:\xampp\mysql\bin\mysql.exe -u root -p -e "USE vlc; SHOW TABLES;"
+
+PHP REQUIREMENTS
+----------------
+PHP 8.1+
+pdo_mysql enabled
+openssl enabled
+Apache mod_rewrite / .htaccess enabled
+
+XAMPP normally includes these. If the installer says PDO MySQL is disabled, enable extension=pdo_mysql in php.ini and restart Apache.
+
+SMTP
+----
+After login:
+Admin Dashboard > Website Settings > SMTP
+
+Enter your real SMTP host, port, encryption, username and password.
+Save settings first, then use the SMTP test option.
+
+COMMON SMTP PORTS
+-----------------
+TLS: 587
+SSL: 465
+
+Do not guess the SMTP host. Use the settings provided by your email/hosting provider.
+
+FILES / URL NOTE
+----------------
+The site keeps your current .html links. Apache .htaccess internally routes them to PHP, so the frontend URLs stay the same while content comes from MySQL.
+
+If you rename the local folder from "vlc", use that folder name in the URLs and enter the matching base URL during installation.

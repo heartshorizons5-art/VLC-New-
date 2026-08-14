@@ -1,0 +1,87 @@
+# Private configuration
+/config/config.php
+/config/config.local.php
+/config/config.production.php
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Installation lock
+/storage/installed.lock
+
+# User-uploaded media
+/uploads/*
+!/uploads/.htaccess
+
+# Runtime-generated files
+/storage/cache/*
+/storage/logs/*
+/storage/sessions/*
+/storage/temp/*
+/storage/tmp/*
+!/storage/.htaccess
+
+# Logs and temporary files
+*.log
+*.cache
+*.tmp
+*.temp
+*.bak
+*.old
+*~
+
+# Database files and backups
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+/database-backups/
+/database_backups/
+/backups/
+/backup/
+
+# Compressed files
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+
+# Private keys and certificates
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+/secrets/
+/credentials/
+
+# Dependencies
+/vendor/
+/node_modules/
+composer.phar
+
+# Windows files
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS files
+.DS_Store
+.AppleDouble
+._*
+
+# Editors
+.vscode/
+.idea/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
