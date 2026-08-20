@@ -20,9 +20,12 @@ final class Settings
     public static function ensureHeroSettings(): void {
         $defaults = [
             ['hero_mode','slider','Homepage Hero','Hero display mode','select_hero_mode',10],
-            ['hero_video_url','https://videos.pexels.com/video-files/6985337/6985337-uhd_3840_2160_25fps.mp4','Homepage Hero','Hero video MP4 URL','url',20],
-            ['hero_video_poster_url','https://images.pexels.com/photos/9159087/pexels-photo-9159087.jpeg?auto=compress&cs=tinysrgb&w=1600','Homepage Hero','Video poster / fallback image URL','url',30],
-            ['hero_video_overlay','38','Homepage Hero','Background video overlay (%)','number',40],
+            ['hero_video_url','https://videos.pexels.com/video-files/6985337/6985337-uhd_3840_2160_25fps.mp4','Homepage Hero','Desktop video URL (1920x1080)','url',20],
+            ['hero_mobile_video_url','','Homepage Hero','Mobile video URL (optional)','url',25],
+            ['hero_video_fit','cover','Homepage Hero','Video fit mode','select_video_fit',30],
+            ['hero_video_position','center center','Homepage Hero','Video position','select_video_position',35],
+            ['hero_video_poster_url','https://images.pexels.com/photos/9159087/pexels-photo-9159087.jpeg?auto=compress&cs=tinysrgb&w=1600','Homepage Hero','Video poster / fallback image URL','url',40],
+            ['hero_video_overlay','38','Homepage Hero','Background video overlay (%)','number',50],
         ];
         $stmt = Database::connection()->prepare(
             'INSERT INTO settings(setting_key,setting_value,group_name,label,field_type,sort_order,updated_at) VALUES(?,?,?,?,?,?,NOW()) '

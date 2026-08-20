@@ -55,6 +55,10 @@ require __DIR__.'/_header.php';
                             <textarea name="setting[<?=h($k)?>]" rows="4"><?=h($v)?></textarea>
                         <?php elseif($r['field_type']==='checkbox'): ?>
                             <span class="toggle"><input type="checkbox" name="setting[<?=h($k)?>]" value="1"<?=Settings::bool($k)?' checked':''?>><span>Enabled</span></span>
+                        <?php elseif($r['field_type']==='select_video_fit'): ?>
+                            <select name="setting[<?=h($k)?>]"><option value="cover"<?=$v==='cover'?' selected':''?>>Cover</option><option value="contain"<?=$v==='contain'?' selected':''?>>Contain</option><option value="fill"<?=$v==='fill'?' selected':''?>>Fill</option></select>
+                        <?php elseif($r['field_type']==='select_video_position'): ?>
+                            <select name="setting[<?=h($k)?>]"><option value="center center"<?=$v==='center center'?' selected':''?>>Center Center</option><option value="center top"<?=$v==='center top'?' selected':''?>>Center Top</option><option value="center bottom"<?=$v==='center bottom'?' selected':''?>>Center Bottom</option><option value="left center"<?=$v==='left center'?' selected':''?>>Left Center</option><option value="right center"<?=$v==='right center'?' selected':''?>>Right Center</option></select>
                         <?php elseif($r['field_type']==='select_hero_mode'): ?>
                             <select name="setting[<?=h($k)?>]">
                                 <option value="slider"<?=$v==='slider'?' selected':''?>>Current image slider</option>

@@ -19,15 +19,19 @@ function home_hero_mode(): string {
     return in_array($mode, ['slider','video_background','video_side'], true) ? $mode : 'slider';
 }
 function home_hero_video_markup(string $variant): string {
-    $url = trim(Settings::get('hero_video_url', 'https://videos.pexels.com/video-files/6985337/6985337-uhd_3840_2160_25fps.mp4'));
-    if ($url === '') return '';
+    $url = trim(Settings::get('hero_video_url', ''));
+    $mobile = trim(Settings::get('hero_mobile_video_url', ''));
+    if ($url === '' && $mobile === '') return '';
     $poster = trim(Settings::get('hero_video_poster_url', ''));
     $overlay = max(0, min(80, (int)Settings::get('hero_video_overlay', '38'))) / 100;
+    $fit = in_array(Settings::get('hero_video_fit','cover'), ['cover','contain','fill'], true) ? Settings::get('hero_video_fit','cover') : 'cover';
+    $position = trim(Settings::get('hero_video_position','center center'));
     $posterAttr = $poster !== '' ? ' poster="'.h($poster).'"' : '';
     $class = $variant === 'background' ? 'hero-video-background' : 'hero-video-side-media';
-    $style = $variant === 'background' ? ' style="--hero-video-overlay-opacity:'.number_format($overlay, 2, '.', '').'"' : '';
+    $style = ' style="--hero-video-fit:'.h($fit).';--hero-video-position:'.h($position).';'.($variant === 'background' ? '--hero-video-overlay-opacity:'.number_format($overlay,2,'.','') : '').'"';
     return '<div class="'.$class.'" aria-hidden="true"'.$style.'>'
         .'<video autoplay muted loop playsinline preload="metadata"'.$posterAttr.'>'
+        .($mobile !== '' ? '<source media="(max-width:700px)" src="'.h($mobile).'" type="video/mp4">' : '')
         .'<source src="'.h($url).'" type="video/mp4">'
         .'</video>'
         .($variant === 'background' ? '<span class="hero-video-overlay"></span>' : '<span class="hero-video-side-shade"></span>')
