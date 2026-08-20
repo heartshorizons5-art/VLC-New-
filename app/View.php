@@ -13,6 +13,52 @@ function tokenized_content(string $html): string {
     ];
     return strtr($html,$tokens);
 }
+
+function home_hero_mode(): string {
+    $mode = Settings::get('hero_mode', 'slider');
+    return in_array($mode, ['slider','video_background','video_side'], true) ? $mode : 'slider';
+}
+function home_hero_video_markup(string $variant): string {
+    $url = trim(Settings::get('hero_video_url', 'https://videos.pexels.com/video-files/6985337/6985337-uhd_3840_2160_25fps.mp4'));
+    if ($url === '') return '';
+    $poster = trim(Settings::get('hero_video_poster_url', ''));
+    $overlay = max(0, min(80, (int)Settings::get('hero_video_overlay', '38'))) / 100;
+    $posterAttr = $poster !== '' ? ' poster="'.h($poster).'"' : '';
+    $class = $variant === 'background' ? 'hero-video-background' : 'hero-video-side-media';
+    $style = $variant === 'background' ? ' style="--hero-video-overlay-opacity:'.number_format($overlay, 2, '.', '').'"' : '';
+    return '<div class="'.$class.'" aria-hidden="true"'.$style.'>'
+        .'<video autoplay muted loop playsinline preload="metadata"'.$posterAttr.'>'
+        .'<source src="'.h($url).'" type="video/mp4">'
+        .'</video>'
+        .($variant === 'background' ? '<span class="hero-video-overlay"></span>' : '<span class="hero-video-side-shade"></span>')
+        .'</div>';
+}
+function apply_home_hero_mode(string $html): string {
+    $mode = home_hero_mode();
+    if ($mode === 'slider') return $html;
+
+    if ($mode === 'video_background') {
+        $media = home_hero_video_markup('background');
+        if ($media === '') return $html;
+        return preg_replace(
+            '/<section class="home-hero">/',
+            '<section class="home-hero hero-mode-video-bg">'.$media,
+            $html,
+            1
+        ) ?? $html;
+    }
+
+    $media = home_hero_video_markup('side');
+    if ($media === '') return $html;
+    $html = preg_replace('/<section class="home-hero">/', '<section class="home-hero hero-mode-video-side">', $html, 1) ?? $html;
+    return preg_replace(
+        '/<div class="container hero-slider">/',
+        '<div class="container hero-slider">'.$media,
+        $html,
+        1
+    ) ?? $html;
+}
+
 function nav_items(): array {
     $rows=Database::connection()->query('SELECT * FROM nav_items WHERE is_active=1 ORDER BY parent_id IS NOT NULL, sort_order, id')->fetchAll();
     $tree=[]; foreach($rows as $r){ if(empty($r['parent_id'])){$r['children']=[];$tree[$r['id']]=$r;} }
@@ -21,6 +67,34 @@ function nav_items(): array {
 }
 function current_active_for_url(string $url,string $slug): bool {
     $u=strtolower($url); if($slug==='home') return in_array($u,['index.html','index.php','/',''],true); return str_contains($u,strtolower($slug));
+}
+function google_translate_language_code(string $code, string $name=''): string {
+    $byName=[
+        'english'=>'en','arabic'=>'ar','french'=>'fr','spanish'=>'es','german'=>'de','italian'=>'it',
+        'urdu'=>'ur','hindi'=>'hi','punjabi'=>'pa','bengali'=>'bn','turkish'=>'tr','chinese'=>'zh-CN',
+        'simplified chinese'=>'zh-CN','chinese (simplified)'=>'zh-CN','traditional chinese'=>'zh-TW','chinese (traditional)'=>'zh-TW'
+    ];
+    $nameKey=strtolower(trim($name));
+    if(isset($byName[$nameKey])) return $byName[$nameKey];
+    $raw=trim(str_replace('_','-',$code));
+    $lower=strtolower($raw);
+    $legacy=['sp'=>'es','ge'=>'de','pu'=>'pa','be'=>'bn','tu'=>'tr','ch'=>'zh-CN','zh-cn'=>'zh-CN','zh-tw'=>'zh-TW'];
+    if(isset($legacy[$lower])) return $legacy[$lower];
+    if(preg_match('/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i',$raw)){
+        if(strtolower($raw)==='zh-cn') return 'zh-CN';
+        if(strtolower($raw)==='zh-tw') return 'zh-TW';
+        return strtolower($raw);
+    }
+    return '';
+}
+function google_translate_active_codes(): array {
+    $rows=Database::connection()->query('SELECT name,code FROM languages WHERE is_active=1 ORDER BY sort_order,id')->fetchAll();
+    $codes=['en'];
+    foreach($rows as $row){
+        $code=google_translate_language_code((string)$row['code'],(string)$row['name']);
+        if($code!=='' && !in_array($code,$codes,true)) $codes[]=$code;
+    }
+    return $codes;
 }
 function render_header_markup(string $slug, array $page): void {
     $logo=Settings::get('logo_path','assets/images/vlc-logo.png'); $theme=Settings::get('primary_color','#244475'); $meta=$page['meta_description']?:Settings::get('default_meta_description','Flexible, inclusive and high-quality online education from Virtual Learning College.');
@@ -36,7 +110,7 @@ function render_header_markup(string $slug, array $page): void {
 <ul class="nav-links" id="mainNav"><?php foreach(nav_items() as $item): $active=current_active_for_url($item['url'],$slug)||array_filter($item['children'],fn($c)=>current_active_for_url($c['url'],$slug)); ?>
 <li class="<?=count($item['children'])?'has-sub mega-parent':''?>"><a class="<?=$active?'active':''?>" href="<?=h($item['url'])?>"<?=$item['new_tab']?' target="_blank" rel="noopener"':''?>><?=h($item['label'])?><?php if($item['children']): ?> <span class="nav-caret" aria-hidden="true"></span><?php endif; ?></a>
 <?php if($item['children']): ?><div class="mega-menu"><div class="mega-menu-panel"><div class="mega-menu-media"><img src="<?=h(Settings::get('mega_menu_image','assets/images/online-learning-collage.jpg'))?>" alt=""><div class="mega-media-copy"><strong><?=h(Settings::get('mega_menu_title','Discover VLC'))?></strong><span><?=h(Settings::get('mega_menu_text','Explore our mission, values, support and curriculum pathways.'))?></span></div></div><div class="mega-menu-links"><?php foreach($item['children'] as $child): ?><a href="<?=h($child['url'])?>"<?=$child['new_tab']?' target="_blank" rel="noopener"':''?>><strong><?=h($child['label'])?></strong><small><?=h($child['description'])?></small></a><?php endforeach; ?></div></div></div><?php endif; ?></li><?php endforeach; ?></ul>
-<div class="nav-actions"><div class="language-switcher"><button class="lang-toggle" type="button" aria-expanded="false" aria-controls="languageDropdown"><span class="lang-current">Language</span><span class="nav-caret small" aria-hidden="true"></span></button><div class="language-dropdown" id="languageDropdown"><label class="sr-only" for="languageSearch">Search language</label><input id="languageSearch" class="language-search" type="search" placeholder="Search language"><div class="language-list"><?php foreach($langs as $i=>$l): ?><button type="button" class="language-option<?=$i===0?' is-active':''?>" data-lang="<?=h($l['name'])?>"><?=h($l['name'])?></button><?php endforeach; ?></div></div></div>
+<div class="nav-actions"><div class="language-switcher notranslate" translate="no"><button class="lang-toggle" type="button" aria-expanded="false" aria-controls="languageDropdown"><span class="lang-current">Language</span><span class="nav-caret small" aria-hidden="true"></span></button><div class="language-dropdown" id="languageDropdown"><label class="sr-only" for="languageSearch">Search language</label><input id="languageSearch" class="language-search" type="search" placeholder="Search language" autocomplete="off"><div class="language-list"><?php foreach($langs as $i=>$l): $googleCode=google_translate_language_code((string)$l['code'],(string)$l['name']); ?><button type="button" class="language-option<?=$i===0?' is-active':''?>" data-lang="<?=h($l['name'])?>" data-lang-code="<?=h($googleCode)?>"<?=$googleCode===''?' disabled title="Enter a valid Google Translate code in Admin > Languages"':''?>><?=h($l['name'])?></button><?php endforeach; ?></div><div class="language-status" data-translate-status aria-live="polite"></div><div class="language-powered">Powered by Google Translate</div></div></div>
 <button class="a11y-header-btn" type="button" data-open-a11y aria-controls="accessibilityPanel">Accessibility</button><a class="btn btn-light nav-login" href="<?=h(Settings::get('portal_url','#'))?>" target="_blank" rel="noopener"><?=h(Settings::get('portal_label','Referrer Login'))?></a><button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="mainNav" aria-expanded="false">☰</button></div></div></header>
 <?php
 }
@@ -51,12 +125,24 @@ function render_footer_markup(): void {
 <button class="back-top" type="button" aria-label="Back to top">↑</button>
 <div class="modal" id="promoModal" aria-hidden="true"><div class="modal-card"><button class="modal-close" type="button" aria-label="Close">×</button><h3><?=h(Settings::get('promo_title','School Promo Ad'))?></h3><p><?=h(Settings::get('promo_text','Learn more about Virtual Learning College.'))?></p><?php $pv=Settings::get('promo_video_url'); if($pv): ?><div class="video-placeholder"><iframe src="<?=h($pv)?>" title="College promotional video" loading="lazy" allowfullscreen></iframe></div><?php else: ?><div class="video-placeholder"><div><div style="font-size:62px">▶</div><strong><?=h(Settings::get('site_name'))?> Promo</strong></div></div><?php endif; ?></div></div>
 <div class="a11y-shell"><button class="accessibility-fab" type="button" data-open-a11y aria-controls="accessibilityPanel">Accessibility</button><aside class="accessibility-panel" id="accessibilityPanel" aria-hidden="true"><div class="a11y-head"><div><strong>Accessibility tools</strong><p>Helpful viewing tools for readers, low vision, dyslexia and reduced-motion browsing.</p></div><button class="a11y-close" type="button" aria-label="Close accessibility tools">×</button></div><div class="a11y-grid"><button type="button" class="a11y-chip" data-a11y-toggle="theme-dark">Dark mode</button><button type="button" class="a11y-chip" data-a11y-toggle="theme-high-contrast">High contrast</button><button type="button" class="a11y-chip" data-a11y-toggle="dyslexia-font">Reader font</button><button type="button" class="a11y-chip" data-a11y-toggle="links-underlined">Underline links</button><button type="button" class="a11y-chip" data-a11y-toggle="reduce-motion">Reduce motion</button><button type="button" class="a11y-chip" data-a11y-toggle="reading-guide">Reading guide</button><button type="button" class="a11y-chip" data-a11y-read>Read page aloud</button><button type="button" class="a11y-chip" data-a11y-stop>Stop reading</button></div><div class="font-adjuster"><span>Text size</span><div class="font-actions"><button type="button" data-font-step="-1" aria-label="Decrease text size">A−</button><button type="button" data-font-step="1" aria-label="Increase text size">A+</button><button type="button" class="reset-btn" data-a11y-reset>Reset</button></div></div><div id="a11yStatus" class="sr-only" aria-live="polite"></div></aside></div><div class="reading-guide-line" aria-hidden="true"></div>
-<script>window.VLC_BACKEND={contactEndpoint:<?=json_encode(base_url('api/contact.php'))?>};</script><script src="assets/js/main.js"></script><?=Settings::get('custom_footer_html')?></body></html><?php
+<div id="google_translate_element" class="google-translate-engine notranslate" translate="no" aria-hidden="true"></div>
+<script>
+window.VLC_BACKEND={contactEndpoint:<?=json_encode(base_url('api/contact.php'))?>};
+window.VLC_TRANSLATE={pageLanguage:'en',includedLanguages:<?=json_encode(implode(',',google_translate_active_codes()))?>};
+window.googleTranslateElementInit=function(){
+  if(!window.google || !google.translate || !google.translate.TranslateElement) return;
+  new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:window.VLC_TRANSLATE.includedLanguages,autoDisplay:false},'google_translate_element');
+  document.dispatchEvent(new CustomEvent('vlc:google-translate-ready'));
+};
+</script>
+<script src="assets/js/main.js"></script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script><?=Settings::get('custom_footer_html')?></body></html><?php
 }
 function render_site_page(string $slug): void {
     if(Settings::bool('maintenance_mode',false) && !Auth::check()){ http_response_code(503); echo '<!doctype html><meta charset="utf-8"><title>Maintenance</title><style>body{font-family:Arial;display:grid;place-items:center;min-height:100vh;margin:0;background:#244475;color:white}.x{max-width:650px;padding:40px;text-align:center}</style><div class="x"><h1>'.h(Settings::get('site_name')).'</h1><p>'.h(Settings::get('maintenance_message','We are making improvements. Please check back shortly.')).'</p></div>'; return; }
     $page=page_row($slug); if(!$page || (!$page['is_published']&&!Auth::check())){ http_response_code(404); exit('Page not found.'); }
     render_header_markup($slug,$page); $html=tokenized_content((string)$page['body_html']);
+    if($slug==='home') $html=apply_home_hero_mode($html);
     if($slug==='contact'){
         $hidden=csrf_field().'<input type="text" name="website" value="" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">';
         $html=str_replace('<form data-contact-form novalidate>','<form data-contact-form novalidate action="'.h(base_url('api/contact.php')).'" method="post">'.$hidden,$html);

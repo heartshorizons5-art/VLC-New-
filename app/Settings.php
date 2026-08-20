@@ -17,6 +17,23 @@ final class Settings
     }
     public static function secret(string $key): string { $v=self::get($key); return $v !== '' ? decrypt_secret($v) : ''; }
     public static function setSecret(string $key, string $value): void { self::set($key, encrypt_secret($value)); }
-    public static function rows(): array { return Database::connection()->query('SELECT * FROM settings ORDER BY group_name, sort_order, setting_key')->fetchAll(); }
+    public static function ensureHeroSettings(): void {
+        $defaults = [
+            ['hero_mode','slider','Homepage Hero','Hero display mode','select_hero_mode',10],
+            ['hero_video_url','https://videos.pexels.com/video-files/6985337/6985337-uhd_3840_2160_25fps.mp4','Homepage Hero','Hero video MP4 URL','url',20],
+            ['hero_video_poster_url','https://images.pexels.com/photos/9159087/pexels-photo-9159087.jpeg?auto=compress&cs=tinysrgb&w=1600','Homepage Hero','Video poster / fallback image URL','url',30],
+            ['hero_video_overlay','38','Homepage Hero','Background video overlay (%)','number',40],
+        ];
+        $stmt = Database::connection()->prepare(
+            'INSERT INTO settings(setting_key,setting_value,group_name,label,field_type,sort_order,updated_at) VALUES(?,?,?,?,?,?,NOW()) '
+            .'ON DUPLICATE KEY UPDATE group_name=VALUES(group_name),label=VALUES(label),field_type=VALUES(field_type),sort_order=VALUES(sort_order)'
+        );
+        foreach ($defaults as $row) $stmt->execute($row);
+        self::$cache = null;
+    }
+    public static function rows(): array {
+        self::ensureHeroSettings();
+        return Database::connection()->query('SELECT * FROM settings ORDER BY group_name, sort_order, setting_key')->fetchAll();
+    }
     public static function clear(): void { self::$cache=null; }
 }

@@ -78,6 +78,22 @@
   showSlide(0);
   startSlider();
 
+  /* Persistent homepage hero video (independent from text slides) */
+  const heroVideos = [...document.querySelectorAll('.hero-video-background video, .hero-video-side-media video')];
+  const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const syncHeroVideoMotion = () => {
+    const pauseVideo = body.classList.contains('reduce-motion') || !!reducedMotionQuery?.matches;
+    heroVideos.forEach(video => {
+      if (pauseVideo) {
+        video.pause();
+      } else {
+        const playAttempt = video.play();
+        if (playAttempt?.catch) playAttempt.catch(() => {});
+      }
+    });
+  };
+  reducedMotionQuery?.addEventListener?.('change', syncHeroVideoMotion);
+
   /* Section reveal animation */
   const revealSelectors = [
     '.mission-layout > *', '.why-card', '.student-feature', '.student-mini',
@@ -247,20 +263,92 @@
   back?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: body.classList.contains('reduce-motion') ? 'auto' : 'smooth' }));
   syncBack();
 
-  /* Searchable language selector */
+  /* Searchable language selector + Google Translate */
   const langSwitcher = document.querySelector('.language-switcher');
   const langToggle = document.querySelector('.lang-toggle');
   const langCurrent = document.querySelector('.lang-current');
   const langSearch = document.querySelector('.language-search');
+  const langStatus = document.querySelector('[data-translate-status]');
   const langOptions = [...document.querySelectorAll('.language-option')];
-  const savedLang = localStorage.getItem('vlcLanguage');
+  const savedLangName = localStorage.getItem('vlcLanguage') || '';
+  const savedLangCode = localStorage.getItem('vlcLanguageCode') || '';
 
-  const selectLanguage = value => {
-    langOptions.forEach(option => option.classList.toggle('is-active', option.dataset.lang === value));
-    if (langCurrent) langCurrent.textContent = value || 'Language';
-    if (value) localStorage.setItem('vlcLanguage', value);
+  const setLanguageStatus = text => { if (langStatus) langStatus.textContent = text || ''; };
+  const getCookie = name => document.cookie.split('; ').find(row => row.startsWith(`${name}=`))?.split('=').slice(1).join('=') || '';
+  const currentTranslateCode = () => {
+    const cookie = decodeURIComponent(getCookie('googtrans') || '');
+    const match = cookie.match(/^\/[^/]+\/([^/]+)$/);
+    return match ? match[1] : '';
   };
-  if (savedLang) selectLanguage(savedLang);
+  const setTranslateCookie = code => {
+    document.cookie = `googtrans=/en/${code};path=/;SameSite=Lax`;
+  };
+  const clearTranslateCookie = () => {
+    const expired = 'expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax';
+    document.cookie = `googtrans=;${expired}`;
+    const host = window.location.hostname;
+    if (host && host.includes('.')) {
+      const parts = host.split('.');
+      for (let i = 0; i < parts.length - 1; i += 1) {
+        const domain = `.${parts.slice(i).join('.')}`;
+        document.cookie = `googtrans=;${expired};domain=${domain}`;
+      }
+    }
+  };
+  const updateLanguageUi = (name, code) => {
+    langOptions.forEach(option => option.classList.toggle('is-active', option.dataset.langCode === code || (!code && option.dataset.lang === name)));
+    if (langCurrent) langCurrent.textContent = name || 'Language';
+    if (name) localStorage.setItem('vlcLanguage', name);
+    if (code) localStorage.setItem('vlcLanguageCode', code);
+  };
+  const findLanguageByCode = code => langOptions.find(option => option.dataset.langCode === code);
+  const waitForGoogleCombo = (timeout = 7000) => new Promise(resolve => {
+    const started = Date.now();
+    const check = () => {
+      const combo = document.querySelector('#google_translate_element select.goog-te-combo, select.goog-te-combo');
+      if (combo) return resolve(combo);
+      if (Date.now() - started >= timeout) return resolve(null);
+      setTimeout(check, 120);
+    };
+    check();
+  });
+  const changeGoogleCombo = async code => {
+    const combo = await waitForGoogleCombo();
+    if (!combo) return false;
+    const values = [...combo.options].map(option => option.value);
+    const matched = values.find(value => value.toLowerCase() === code.toLowerCase());
+    if (!matched) return false;
+    combo.value = matched;
+    combo.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  };
+  const applyGoogleLanguage = async (name, code, fromUser = false) => {
+    if (!code) {
+      setLanguageStatus('This language needs a valid Google Translate code in the admin area.');
+      return;
+    }
+    updateLanguageUi(name, code);
+    if (code === 'en') {
+      clearTranslateCookie();
+      setLanguageStatus('Switching back to English…');
+      if (fromUser) window.location.reload();
+      return;
+    }
+    setTranslateCookie(code);
+    setLanguageStatus('Loading Google Translate…');
+    const changed = await changeGoogleCombo(code);
+    if (changed) {
+      setLanguageStatus(`Translating to ${name}…`);
+      setTimeout(() => setLanguageStatus(''), 2200);
+    } else {
+      setLanguageStatus('Google Translate could not load. Check your internet connection or browser extensions, then try again.');
+    }
+  };
+
+  const cookieCode = currentTranslateCode();
+  const initialCode = cookieCode || savedLangCode;
+  const initialOption = initialCode ? findLanguageByCode(initialCode) : langOptions.find(option => option.dataset.lang === savedLangName);
+  if (initialOption) updateLanguageUi(initialOption.dataset.lang, initialOption.dataset.langCode);
 
   langToggle?.addEventListener('click', event => {
     event.stopPropagation();
@@ -271,15 +359,24 @@
   });
   langSearch?.addEventListener('input', () => {
     const query = langSearch.value.trim().toLowerCase();
-    langOptions.forEach(option => {
-      option.hidden = !option.dataset.lang.toLowerCase().includes(query);
-    });
+    langOptions.forEach(option => { option.hidden = !option.dataset.lang.toLowerCase().includes(query); });
   });
-  langOptions.forEach(option => option.addEventListener('click', () => {
-    selectLanguage(option.dataset.lang);
+  langOptions.forEach(option => option.addEventListener('click', async () => {
+    const name = option.dataset.lang || '';
+    const code = option.dataset.langCode || '';
+    await applyGoogleLanguage(name, code, true);
     langSwitcher?.classList.remove('open');
     langToggle?.setAttribute('aria-expanded', 'false');
   }));
+
+  document.addEventListener('vlc:google-translate-ready', () => {
+    const cookieLanguage = currentTranslateCode();
+    const code = cookieLanguage || localStorage.getItem('vlcLanguageCode') || '';
+    const option = findLanguageByCode(code);
+    if (!option || !code) return;
+    updateLanguageUi(option.dataset.lang, code);
+    if (!cookieLanguage && code !== 'en') applyGoogleLanguage(option.dataset.lang, code, false);
+  });
 
   /* Accessibility panel: persistent, keyboard friendly, speech support */
   const a11yPanel = document.getElementById('accessibilityPanel');
@@ -355,6 +452,7 @@
     syncAccessibilityButtons();
   };
   applyStoredAccessibility();
+  syncHeroVideoMotion();
 
   toggleButtons.forEach(button => button.addEventListener('click', () => {
     const key = button.dataset.a11yToggle;
@@ -374,7 +472,7 @@
     storeForKey(key).setItem(`vlc-${key}`, turningOn ? '1' : '0');
     syncAccessibilityButtons();
     announce(`${button.textContent.trim()} ${turningOn ? 'enabled' : 'disabled'}`);
-    if (key === 'reduce-motion') startSlider();
+    if (key === 'reduce-motion') { startSlider(); syncHeroVideoMotion(); }
   }));
 
   fontButtons.forEach(button => button.addEventListener('click', () => {
@@ -405,6 +503,7 @@
     window.speechSynthesis?.cancel();
     syncAccessibilityButtons();
     startSlider();
+    syncHeroVideoMotion();
     announce('Accessibility settings reset');
   });
 
