@@ -848,3 +848,94 @@ img,video,iframe,svg{max-width:100%}
 /* Advanced hero video controls */
 .hero-video-background video,.hero-video-side-media video{object-fit:var(--hero-video-fit,cover);object-position:var(--hero-video-position,center center);width:100%;height:100%;}
 @media(max-width:700px){html,body{overflow-x:hidden}.accessibility-fab{width:56px;height:56px;border-radius:50%;justify-content:center}.accessibility-panel{width:min(320px,calc(100vw - 32px));right:16px;left:auto}.language-switcher{display:flex;position:fixed;bottom:16px;right:84px;z-index:9999}}
+
+
+/* FINAL MOBILE HERO FIX */
+@media (max-width:700px){
+  .home-hero,
+  .hero-mode-video-bg,
+  .hero-mode-video-side{
+    min-height:720px!important;
+    height:auto!important;
+    overflow:hidden!important;
+  }
+  .hero-video-background,
+  .hero-video-side-media{
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    z-index:0!important;
+  }
+  .hero-video-background video,
+  .hero-video-side-media video{
+    object-fit:cover!important;
+    object-position:center center!important;
+  }
+  .hero-slider,.hero-content,.home-hero .container{
+    position:relative;
+    z-index:3;
+  }
+  .hero-mode-video-bg:after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.32);
+    z-index:1;
+  }
+  .accessibility-fab{
+    position:fixed!important;
+    right:16px!important;
+    bottom:18px!important;
+    width:56px!important;
+    height:56px!important;
+    padding:0!important;
+    border-radius:50%!important;
+    font-size:0!important;
+    z-index:10000!important;
+  }
+  .accessibility-fab:before{
+    content:"⚙";
+    font-size:22px;
+  }
+  .language-switcher{
+    bottom:18px!important;
+    right:84px!important;
+  }
+}
+html,body{
+  max-width:100%;
+  overflow-x:hidden!important;
+}
+
+
+/* Mobile menu close and overflow fixes */
+html,body{max-width:100%;overflow-x:hidden}
+.mobile-menu-close{display:none}
+
+@media(max-width:980px){
+  .nav-links{z-index:200;overscroll-behavior:contain}
+  .menu-open .site-header{z-index:250}
+  .menu-toggle{position:relative;z-index:300}
+}
+
+@media(max-width:700px){
+  .home-hero,.hero-slider{min-height:auto;height:auto}
+  .hero-copy{padding-bottom:40px}
+  .nav-links:before{
+    content:'×';
+    position:absolute;
+    right:24px;
+    top:28px;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    background:#fff;
+    border:1px solid rgba(36,68,117,.2);
+    color:var(--primary);
+    display:grid;
+    place-items:center;
+    font-size:30px;
+    line-height:1;
+  }
+}

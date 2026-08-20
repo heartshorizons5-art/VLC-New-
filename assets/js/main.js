@@ -46,6 +46,22 @@
     });
   }
 
+    // Close mobile menu reliably
+    const closeMenu = () => {
+      body.classList.remove('menu-open');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      if (menuToggle) menuToggle.textContent = '☰';
+    };
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMenu();
+    });
+    document.addEventListener('click', (event) => {
+      if (!body.classList.contains('menu-open')) return;
+      if (!nav.contains(event.target) && !menuToggle.contains(event.target)) {
+        closeMenu();
+      }
+    });
+
   /* Hero slider */
   const slides = [...document.querySelectorAll('.slide')];
   const dots = [...document.querySelectorAll('.slide-dot')];
@@ -563,3 +579,16 @@
     }
   });
 })();
+
+
+// Google Translate reliability fallback
+document.addEventListener('vlc:google-translate-ready', function(){
+  window.vlcTranslateReady = true;
+});
+window.vlcChangeLanguage = function(code){
+  var select=document.querySelector('.goog-te-combo');
+  if(!select){ return false; }
+  select.value=code;
+  select.dispatchEvent(new Event('change'));
+  return true;
+};
