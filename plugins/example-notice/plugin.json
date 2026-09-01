@@ -1,0 +1,7 @@
+{
+  "slug": "example-notice",
+  "name": "Example VLC Notice",
+  "version": "1.0.0",
+  "description": "A disabled-by-default example showing how VLC plugins, shortcodes and plugin admin pages work.",
+  "author": "VLC CMS"
+}

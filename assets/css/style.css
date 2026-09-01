@@ -939,3 +939,693 @@ html,body{max-width:100%;overflow-x:hidden}
     line-height:1;
   }
 }
+
+/* === VLC Reading Toolkit: dyslexia-friendly controls === */
+:root{--a11y-line-height:1.55;--a11y-letter-spacing:0em;--a11y-word-spacing:0em;--a11y-content-width:1350px}
+.accessibility-panel-pro{width:min(430px,calc(100vw - 40px))!important;max-height:min(760px,calc(100vh - 36px))!important;padding:20px!important}
+.a11y-section{margin-top:16px;padding-top:14px;border-top:1px solid #e9eef3}.a11y-section h4{margin:0 0 10px;color:var(--primary);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.a11y-field{display:grid;gap:7px;font-size:12px;font-weight:700;color:var(--primary)}.a11y-field select{min-height:42px;border:1px solid #dce6f0;border-radius:12px;padding:8px 10px;background:#fff;color:var(--primary);font:inherit}.a11y-range-row{display:grid;gap:7px;margin-top:10px}.a11y-range-row>span{display:flex;justify-content:space-between;gap:12px;color:var(--primary);font-size:12px;font-weight:650}.a11y-range-row input[type=range]{width:100%;accent-color:var(--primary)}.a11y-range-row output{font-variant-numeric:tabular-nums;color:var(--secondary)}
+.overlay-swatches{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.overlay-swatches button{width:34px;height:34px;border-radius:10px;border:1px solid #d5e0e9;background:var(--swatch,#fff);font-size:10px;font-weight:700;color:var(--primary);padding:0}.overlay-swatches button:first-child{width:auto;padding:0 10px;background:#fff}.overlay-swatches button.is-active{outline:3px solid rgba(36,68,117,.2);border-color:var(--primary)}
+.a11y-color-overlay{position:fixed;inset:0;z-index:96;pointer-events:none;opacity:0;transition:opacity .15s ease;mix-blend-mode:multiply}.line-focus-band{position:fixed;left:0;right:0;top:45%;height:84px;z-index:97;pointer-events:none;display:none;border-top:1px solid rgba(12,132,178,.22);border-bottom:1px solid rgba(12,132,178,.22);box-shadow:0 0 0 9999px rgba(8,16,28,.58)}body.line-focus-on .line-focus-band{display:block}
+body.a11y-font-opendyslexic,body.a11y-font-opendyslexic *{font-family:'OpenDyslexic',Verdana,Arial,sans-serif!important}body.a11y-font-lexend,body.a11y-font-lexend *{font-family:'Lexend',Arial,sans-serif!important}body.a11y-font-atkinson,body.a11y-font-atkinson *{font-family:'Atkinson Hyperlegible',Arial,sans-serif!important}body.a11y-font-andika,body.a11y-font-andika *{font-family:'Andika',Arial,sans-serif!important}body.a11y-font-reader,body.a11y-font-reader *{font-family:Verdana,Arial,sans-serif!important}
+body.a11y-reading-custom #mainContent p,body.a11y-reading-custom #mainContent li,body.a11y-reading-custom #mainContent label,body.a11y-reading-custom #mainContent blockquote,body.a11y-reading-custom #mainContent small{line-height:var(--a11y-line-height)!important;letter-spacing:var(--a11y-letter-spacing)!important;word-spacing:var(--a11y-word-spacing)!important}body.a11y-reading-custom #mainContent .container{max-width:var(--a11y-content-width)!important}
+.theme-dark .a11y-section{border-top-color:rgba(255,255,255,.1)}.theme-dark .a11y-section h4,.theme-dark .a11y-field,.theme-dark .a11y-range-row>span{color:#e9eef7}.theme-dark .a11y-field select,.theme-dark .overlay-swatches button{background:#0f1a2d;color:#e9eef7;border-color:rgba(255,255,255,.12)}
+@media(max-width:700px){.accessibility-panel-pro{width:min(360px,calc(100vw - 20px))!important;max-height:calc(100vh - 88px)!important}.a11y-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.line-focus-band{height:72px}}
+
+/* ========================================================================
+   VLC CMS V2 — page banners, boxed home video, curriculum + reading tools
+   ======================================================================== */
+
+/* A full-width-in-the-site-container YouTube section on the home page. */
+.home-feature-video{padding:34px 0 94px;background:linear-gradient(180deg,#fff 0%,#f7fafc 100%)}
+.home-feature-video .container{width:min(var(--container),calc(100% - 64px))}
+.home-feature-video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:30px;overflow:hidden;background:#0e1a2b;box-shadow:0 30px 80px rgba(18,35,54,.13);border:1px solid rgba(36,68,117,.08)}
+.home-feature-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+
+/* Equal-height inner page title area with a rounded real image on the right. */
+.inner-page .page-hero{min-height:370px;padding:54px 0!important;display:flex;align-items:center;background:linear-gradient(112deg,#f1f8fb 0%,#f7f9ff 52%,#eef4fa 100%);isolation:isolate}
+.inner-page .page-hero::after{right:41%;top:20%;opacity:.09}
+.inner-page .page-hero>.container{min-height:262px;display:flex;flex-direction:column;justify-content:center;padding-right:min(510px,39vw);position:relative;z-index:2}
+.inner-page .page-hero .breadcrumb{margin-bottom:18px}
+.inner-page .page-hero h1{font-size:clamp(48px,4.4vw,64px)!important;line-height:1!important;max-width:760px!important;margin:0!important}
+.inner-page .page-hero p{font-size:17px;line-height:1.65;max-width:690px;margin-top:17px}
+.page-hero-media{position:absolute;z-index:2;right:max(32px,calc((100vw - var(--container))/2));top:50%;transform:translateY(-50%);width:min(455px,34vw);height:270px;border-radius:30px;overflow:hidden;background:#dfe9f0;box-shadow:0 24px 65px rgba(21,40,58,.13);border:1px solid rgba(255,255,255,.86)}
+.page-hero-media img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:inherit}
+
+/* Light global polish for inner page content without changing its structure. */
+.inner-page .section{position:relative}
+.inner-page .section img:not(.brand-logo):not(.partner-logo img){max-width:100%}
+.inner-page .prose p,.inner-page .lead{line-height:1.76}
+.inner-page .card,.inner-page .value-block,.inner-page .policy-item,.inner-page .course-detail{border-color:rgba(219,228,236,.9)}
+
+/* Curriculum: sticky column stays sticky and visual changes exactly with cards. */
+.curriculum-scroll-section,.curriculum-scroll-section .container,.curriculum-story,.curriculum-scroll-cards{overflow:visible!important}
+.curriculum-story{align-items:start!important}
+.curriculum-sticky{position:-webkit-sticky!important;position:sticky!important;top:132px!important;align-self:start!important;z-index:3!important}
+.curriculum-visual-shell{height:min(520px,calc(100vh - 230px));min-height:390px!important;border-radius:30px!important}
+.curriculum-scroll-cards{gap:42px!important;padding-bottom:24vh!important}
+.curriculum-scroll-card{min-height:510px!important;border-radius:30px!important;scroll-margin-top:155px}
+.curriculum-scroll-card.is-active{opacity:1!important;transform:none!important;border-color:rgba(12,132,178,.24)!important;box-shadow:0 30px 80px rgba(18,38,58,.11)!important}
+
+/* Reading tools: clear drawer/card layout that never collapses into one line. */
+.a11y-shell{position:fixed!important;left:auto!important;right:24px!important;bottom:24px!important;z-index:150!important;display:flex!important;flex-direction:column-reverse!important;align-items:flex-end!important;gap:12px!important;max-width:calc(100vw - 32px)}
+.accessibility-fab{width:auto!important;min-width:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;height:54px!important;padding:0 19px!important;background:var(--primary)!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 18px 45px rgba(24,48,77,.24)!important;font-weight:700!important;cursor:pointer}
+.accessibility-fab>span{display:grid;width:28px;height:28px;place-items:center;border-radius:50%;background:rgba(255,255,255,.14);font-size:11px;letter-spacing:-.04em}
+.accessibility-panel-pro{display:none;width:min(460px,calc(100vw - 32px))!important;max-height:calc(100vh - 100px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding:20px!important;background:rgba(255,255,255,.985)!important;border:1px solid #dfe8ef!important;border-radius:26px!important;box-shadow:0 30px 90px rgba(10,25,43,.22)!important;scrollbar-width:thin}
+.accessibility-panel-pro.open{display:block!important}
+.accessibility-panel-pro::-webkit-scrollbar{width:7px}.accessibility-panel-pro::-webkit-scrollbar-thumb{background:#cbd7e1;border-radius:999px}
+.a11y-head{position:sticky;top:-20px;z-index:4;margin:-20px -20px 0;padding:20px 20px 16px;background:rgba(255,255,255,.98);backdrop-filter:blur(12px);border-bottom:1px solid #edf1f4;border-radius:26px 26px 0 0}
+.a11y-head strong{font-size:20px!important;letter-spacing:-.025em}.a11y-head p{font-size:12px!important;line-height:1.55!important;max-width:350px}.a11y-close{flex:0 0 auto;cursor:pointer}
+.a11y-section{margin-top:14px!important;padding:15px!important;border:1px solid #e6edf2!important;border-radius:18px!important;background:#f9fbfc!important}
+.a11y-section h4{margin:0 0 12px!important;padding:0!important;border:0!important;color:var(--primary)!important;font-size:12px!important;text-transform:uppercase!important;letter-spacing:.08em!important}
+.a11y-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+.a11y-chip{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;min-height:44px!important;padding:9px 12px!important;border-radius:12px!important;font-size:12px!important;line-height:1.25!important;white-space:normal!important;cursor:pointer!important}
+.a11y-chip.is-active{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+.a11y-field{display:grid!important;grid-template-columns:1fr!important;gap:7px!important;margin:0!important;color:var(--primary)!important;font-size:12px!important;font-weight:650!important}
+.a11y-field>span{display:block!important}
+.a11y-field select{display:block!important;width:100%!important;min-height:42px!important;margin:0!important;padding:8px 11px!important;border-radius:11px!important;border:1px solid #d8e2ea!important;background:#fff!important;color:var(--ink)!important;font:inherit!important}
+.a11y-range-row{display:grid!important;grid-template-columns:116px minmax(0,1fr) 58px!important;align-items:center!important;column-gap:12px!important;row-gap:0!important;margin:11px 0 0!important;width:100%!important;min-width:0!important}
+.a11y-range-row:first-of-type{margin-top:0!important}
+.a11y-range-label{display:block!important;color:var(--primary)!important;font-size:12px!important;font-weight:650!important;line-height:1.3!important}
+.a11y-range-row input[type=range]{display:block!important;width:100%!important;min-width:0!important;height:24px!important;margin:0!important;padding:0!important;accent-color:var(--secondary)!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.a11y-range-row output{display:block!important;width:58px!important;text-align:right!important;color:var(--secondary)!important;font-size:11px!important;font-weight:750!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}
+.overlay-swatches{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;margin-bottom:12px!important}
+.overlay-swatches button{display:grid!important;place-items:center!important;width:35px!important;height:35px!important;min-width:35px!important;padding:0!important;border-radius:10px!important;border:1px solid #d5e0e9!important;background:var(--swatch,#fff)!important;cursor:pointer!important}
+.overlay-swatches button:first-child{width:auto!important;min-width:58px!important;padding:0 10px!important;background:#fff!important;color:var(--primary)!important}
+.overlay-swatches button.is-active{outline:3px solid rgba(36,68,117,.16)!important;outline-offset:1px!important;border-color:var(--primary)!important}
+.a11y-read-settings{display:grid;grid-template-columns:1.25fr .75fr;gap:10px;margin-bottom:10px}.a11y-read-buttons{margin-top:0!important}
+.a11y-speaking{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#eef5fa;border:1px solid #dce8f1;color:var(--muted);font-size:11px}.a11y-speaking strong{color:var(--primary);font-size:13px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a11y-shortcut{margin:10px 0 0!important;color:var(--muted)!important;font-size:10px!important;line-height:1.45!important}.a11y-shortcut kbd{display:inline-block;padding:2px 5px;border:1px solid #d5dfe7;border-bottom-width:2px;border-radius:5px;background:#fff;color:var(--ink);font:10px ui-monospace,monospace}
+.font-adjuster{margin-top:14px!important;padding:14px 2px 2px!important}.font-actions button{cursor:pointer}
+.a11y-color-overlay{z-index:125!important}.line-focus-band,.reading-guide-line{z-index:130!important}.a11y-shell{z-index:150!important}
+
+/* The selected reading font applies to the website, but not the settings drawer itself. */
+body.a11y-font-opendyslexic #accessibilityPanel,body.a11y-font-opendyslexic #accessibilityPanel *,body.a11y-font-lexend #accessibilityPanel,body.a11y-font-lexend #accessibilityPanel *,body.a11y-font-atkinson #accessibilityPanel,body.a11y-font-atkinson #accessibilityPanel *,body.a11y-font-andika #accessibilityPanel,body.a11y-font-andika #accessibilityPanel *,body.a11y-font-reader #accessibilityPanel,body.a11y-font-reader #accessibilityPanel *{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body.a11y-font-opendyslexic #mainContent,body.a11y-font-opendyslexic #mainContent *,body.a11y-font-opendyslexic .site-header,body.a11y-font-opendyslexic .site-header *,body.a11y-font-opendyslexic .site-footer,body.a11y-font-opendyslexic .site-footer *{font-family:'OpenDyslexic',Verdana,Arial,sans-serif!important}
+body.a11y-font-lexend #mainContent,body.a11y-font-lexend #mainContent *,body.a11y-font-lexend .site-header,body.a11y-font-lexend .site-header *,body.a11y-font-lexend .site-footer,body.a11y-font-lexend .site-footer *{font-family:'Lexend',Arial,sans-serif!important}
+body.a11y-font-atkinson #mainContent,body.a11y-font-atkinson #mainContent *,body.a11y-font-atkinson .site-header,body.a11y-font-atkinson .site-header *,body.a11y-font-atkinson .site-footer,body.a11y-font-atkinson .site-footer *{font-family:'Atkinson Hyperlegible',Arial,sans-serif!important}
+body.a11y-font-andika #mainContent,body.a11y-font-andika #mainContent *,body.a11y-font-andika .site-header,body.a11y-font-andika .site-header *,body.a11y-font-andika .site-footer,body.a11y-font-andika .site-footer *{font-family:'Andika',Arial,sans-serif!important}
+body.a11y-font-reader #mainContent,body.a11y-font-reader #mainContent *,body.a11y-font-reader .site-header,body.a11y-font-reader .site-header *,body.a11y-font-reader .site-footer,body.a11y-font-reader .site-footer *{font-family:Verdana,Arial,sans-serif!important}
+
+.a11y-bionic-word strong{font-weight:800;color:inherit}.a11y-syllable-word .syllable-a{color:#163b68}.a11y-syllable-word .syllable-b{color:#0b7c9f}.theme-dark .a11y-syllable-word .syllable-a{color:#b9d7ff}.theme-dark .a11y-syllable-word .syllable-b{color:#80def0}.theme-high-contrast .a11y-syllable-word span{color:inherit!important}
+
+.theme-dark .accessibility-panel-pro,.theme-dark .a11y-head{background:rgba(15,25,42,.985)!important;border-color:rgba(255,255,255,.09)!important}.theme-dark .a11y-section{background:#111e32!important;border-color:rgba(255,255,255,.09)!important}.theme-dark .a11y-field select,.theme-dark .overlay-swatches button:first-child,.theme-dark .a11y-shortcut kbd{background:#0c1728!important;color:#e9eef7!important;border-color:rgba(255,255,255,.12)!important}.theme-dark .a11y-speaking{background:#0c1728;border-color:rgba(255,255,255,.1)}
+.theme-high-contrast .accessibility-panel-pro,.theme-high-contrast .a11y-head,.theme-high-contrast .a11y-section{background:#000!important;color:#fff!important;border-color:#fff!important}.theme-high-contrast .a11y-section h4,.theme-high-contrast .a11y-range-label,.theme-high-contrast .a11y-field,.theme-high-contrast .a11y-speaking strong{color:#fff!important}
+
+@media(max-width:1100px){
+  .inner-page .page-hero>.container{padding-right:41vw}.page-hero-media{width:37vw;height:245px;right:24px}
+  .curriculum-visual-shell{height:430px;min-height:360px!important}.curriculum-scroll-card{min-height:470px!important}
+}
+@media(max-width:980px){
+  .curriculum-sticky{position:relative!important;top:auto!important}.curriculum-scroll-cards{padding-bottom:0!important}.curriculum-visual-shell{height:400px!important}
+}
+@media(max-width:760px){
+  .home-feature-video{padding:22px 0 68px}.home-feature-video .container{width:calc(100% - 28px)}.home-feature-video-frame{border-radius:22px}
+  .inner-page .page-hero{display:block;min-height:auto;padding:46px 0 26px!important}.inner-page .page-hero>.container{min-height:0;padding-right:0}.inner-page .page-hero h1{font-size:44px!important}.inner-page .page-hero p{font-size:15px}.page-hero-media{position:relative;right:auto;top:auto;transform:none;width:calc(100% - 28px);height:220px;margin:26px auto 0;border-radius:24px}
+  .a11y-shell{right:14px!important;bottom:14px!important;max-width:calc(100vw - 28px)}.accessibility-panel-pro{width:calc(100vw - 28px)!important;max-height:calc(100vh - 86px)!important;padding:14px!important;border-radius:22px!important}.a11y-head{top:-14px;margin:-14px -14px 0;padding:16px 14px 14px;border-radius:22px 22px 0 0}.a11y-section{padding:13px!important}.a11y-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.a11y-range-row{grid-template-columns:1fr 52px!important;row-gap:6px!important}.a11y-range-row .a11y-range-label{grid-column:1}.a11y-range-row output{grid-column:2;grid-row:1}.a11y-range-row input[type=range]{grid-column:1/-1;grid-row:2}.a11y-read-settings{grid-template-columns:1fr}.accessibility-fab{width:auto!important;height:50px!important;padding:0 15px!important}
+  .curriculum-visual-shell{height:330px!important;min-height:330px!important}.curriculum-scroll-card{min-height:auto!important}.curriculum-scroll-cards{gap:24px!important}
+}
+@media(max-width:420px){.a11y-grid{grid-template-columns:1fr!important}.a11y-speaking strong{max-width:150px}}
+
+/* =========================================================
+   VLC v4 polish: consistent banners, pills, curriculum,
+   accreditation directory, exam centre and quick contact.
+   ========================================================= */
+
+/* All small section subheadings use the clean white badge requested. */
+.eyebrow,.pill,.help-label,.exam-centre-label{
+  background:#fff!important;
+  color:var(--secondary)!important;
+  border:1px solid rgba(12,132,178,.14)!important;
+  box-shadow:0 8px 22px rgba(27,58,88,.07)!important;
+  border-radius:999px!important;
+  padding:8px 15px!important;
+  line-height:1.2!important;
+}
+.contact-info .eyebrow,.quote-panel .eyebrow,.support-copy .eyebrow,.booklet-eyebrow{background:#fff!important;color:var(--secondary)!important;border-color:rgba(255,255,255,.78)!important}
+
+/* Never crop descenders such as g, y or p in page titles. */
+.inner-page .page-hero h1,
+.inner-page .help-hero h1{
+  line-height:1.08!important;
+  padding:0 0 .10em!important;
+  overflow:visible!important;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+}
+.inner-page .page-hero{
+  min-height:370px!important;
+  height:auto!important;
+  padding:54px 0!important;
+  display:flex!important;
+  align-items:center!important;
+}
+.inner-page .page-hero>.container{min-height:262px!important}
+.inner-page .page-hero.help-hero{
+  background:linear-gradient(112deg,#f1f8fb 0%,#f7f9ff 52%,#eef4fa 100%)!important;
+  color:var(--ink)!important;
+  padding:54px 0!important;
+  min-height:370px!important;
+}
+.inner-page .page-hero.help-hero h1{color:transparent!important;background:linear-gradient(135deg,#0c84b2 0%,#244475 58%,#5d7fb4 100%)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.inner-page .page-hero.help-hero p{color:#3d4146!important;max-width:690px!important}
+.inner-page .page-hero.help-hero .help-chip-row{margin-top:18px!important}
+.inner-page .page-hero.help-hero .help-chip{background:#fff!important;color:var(--primary)!important;border:1px solid #dfeaf1!important}
+.inner-page .page-hero.help-hero .btn{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+.help-quote-description,.quote-panel .help-quote-description,.quote-panel .text-white-muted{color:#1c2835!important;opacity:1!important}
+
+/* Stronger desktop sticky behaviour for Curriculum. */
+@media(min-width:981px){
+  .curriculum-scroll-section{overflow:visible!important}
+  .curriculum-scroll-section>.container.curriculum-story{overflow:visible!important;align-items:start!important}
+  .curriculum-sticky{position:-webkit-sticky!important;position:sticky!important;top:124px!important;align-self:start!important;height:max-content!important}
+  .curriculum-scroll-cards{display:grid!important;gap:34px!important;padding-bottom:110px!important}
+  .curriculum-scroll-card{min-height:500px!important}
+}
+
+/* Accreditation & Partnerships */
+.partner-directory-section{background:linear-gradient(180deg,#fff 0%,#f7fafc 100%)}
+.partner-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.partner-directory-card{min-height:220px;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 18px 46px rgba(18,44,70,.06);overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.partner-directory-card:hover{transform:translateY(-4px);border-color:rgba(12,132,178,.28);box-shadow:0 24px 56px rgba(18,44,70,.10)}
+.partner-directory-card>a,.partner-directory-static{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:28px;color:var(--primary)}
+.partner-directory-card img{display:block;width:min(210px,80%);height:100px;object-fit:contain}
+.partner-directory-card strong{font-size:15px;line-height:1.35}
+.partner-directory-card span{font-size:11px;font-weight:700;color:var(--secondary);text-transform:uppercase;letter-spacing:.08em}
+.partner-directory-empty{padding:28px;border:1px dashed var(--line);border-radius:18px;background:#fff;color:var(--muted);margin-top:30px}
+
+/* Exam Centre */
+.exam-page-narrow{max-width:980px}
+.exam-prose{font-size:16px;line-height:1.8}
+.exam-page-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start}
+.exam-grid-full{grid-column:1/-1;margin:0;color:var(--muted);font-size:16px;line-height:1.75}
+.exam-level-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.exam-level-card{min-height:118px;display:grid;place-items:center;text-align:center;padding:18px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 36px rgba(16,41,66,.05);color:var(--primary)}
+.exam-option-grid,.exam-benefit-grid{margin-top:34px}
+.exam-option-grid .card,.exam-benefit-grid .card{height:100%;border-radius:22px}
+.exam-standard-card{background:linear-gradient(135deg,#eef8fb,#f4f8ee)!important}
+.exam-audience-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.exam-audience-list li{position:relative;padding:18px 20px 18px 48px;background:#fff;border:1px solid var(--line);border-radius:17px;color:var(--ink);box-shadow:0 12px 30px rgba(16,41,66,.04)}
+.exam-audience-list li::before{content:"✓";position:absolute;left:18px;top:17px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800}
+.exam-process-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:36px}
+.exam-process-grid .process-step{min-height:230px}
+.exam-booking-cta .quote-panel p{color:#253746!important;max-width:650px;line-height:1.7}
+.exam-booking-cta .quote-panel .right strong{line-height:1.8}
+
+/* Header Get in Touch button remains compact even with extra nav items. */
+.nav-login[type=button]{cursor:pointer;white-space:nowrap}
+
+/* Editable quick-contact popup */
+body.quick-contact-open{overflow:hidden}
+.quick-contact-modal{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(17,35,56,.55);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:.22s ease}
+.quick-contact-modal.open{opacity:1;visibility:visible}
+.quick-contact-card{position:relative;width:min(680px,100%);max-height:calc(100vh - 48px);overflow:auto;padding:38px;border-radius:28px;background:#fff;box-shadow:0 34px 100px rgba(5,26,48,.27);transform:translateY(14px) scale(.985);transition:.22s ease}
+.quick-contact-modal.open .quick-contact-card{transform:none}
+.quick-contact-close{position:absolute;right:18px;top:18px;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#f7fafc;color:var(--primary);font-size:26px;line-height:1;cursor:pointer}
+.quick-contact-card h2{margin:4px 48px 8px 0;font-size:clamp(36px,5vw,52px);line-height:1.04;letter-spacing:-.045em;color:var(--primary)}
+.quick-contact-card>p{margin:0 0 26px;color:var(--muted);line-height:1.65;max-width:560px}
+.quick-contact-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.quick-field{display:grid;gap:7px;min-width:0;color:var(--primary);font-size:12px;font-weight:700}
+.quick-field-full{grid-column:1/-1}
+.quick-field b{color:#c44747}
+.quick-field input,.quick-field textarea,.quick-field select{width:100%;min-height:50px;padding:13px 14px;border:1px solid #dce5eb;border-radius:13px;background:#fbfcfd;color:var(--ink);font:inherit;font-weight:400;outline:none}
+.quick-field textarea{min-height:128px;resize:vertical}
+.quick-field input:focus,.quick-field textarea:focus,.quick-field select:focus{border-color:var(--secondary);box-shadow:0 0 0 4px rgba(12,132,178,.08);background:#fff}
+.quick-field.invalid input,.quick-field.invalid textarea,.quick-field.invalid select{border-color:#c44747;box-shadow:0 0 0 4px rgba(196,71,71,.07)}
+.quick-field-error{min-height:15px;color:#b13a3a;font-size:11px;font-weight:600}
+.quick-contact-message{display:none;margin:16px 0 0;padding:12px 14px;border-radius:12px;font-size:13px}
+.quick-contact-message.show{display:block}.quick-contact-message.success{background:#edf8ea;color:#28731a}.quick-contact-message.error{background:#fff0f0;color:#9c3030}
+.quick-contact-submit{margin-top:18px;min-width:180px}
+
+@media(max-width:1050px){
+  .partner-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exam-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exam-benefit-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+  .inner-page .page-hero,.inner-page .page-hero.help-hero{min-height:auto!important;padding:44px 0 26px!important}
+  .inner-page .page-hero>.container{min-height:0!important}
+  .inner-page .page-hero h1,.inner-page .help-hero h1{font-size:44px!important;line-height:1.08!important;padding-bottom:.10em!important}
+  .partner-directory-grid,.exam-page-grid,.exam-level-grid,.exam-process-grid,.exam-benefit-grid,.quick-contact-fields{grid-template-columns:1fr!important}
+  .exam-grid-full,.quick-field-full{grid-column:auto}
+  .quick-contact-modal{padding:12px}.quick-contact-card{padding:28px 18px 22px;border-radius:22px;max-height:calc(100vh - 24px)}.quick-contact-close{right:12px;top:12px}.quick-contact-card h2{margin-right:42px}
+}
+
+/* =========================================================
+   VLC v5 stability fixes
+   - restore the original Curriculum visual design
+   - keep only the left Curriculum column sticky on desktop
+   - keep all small eyebrow/subheading backgrounds inline
+   ========================================================= */
+.eyebrow,.pill,.help-label,.exam-centre-label,.booklet-eyebrow{
+  display:inline-flex!important;
+  width:max-content!important;
+  max-width:100%!important;
+  align-self:flex-start!important;
+  justify-self:start!important;
+  flex:0 0 auto!important;
+}
+
+/* Curriculum restored to the original two-column design. */
+.curriculum-scroll-section{
+  background:linear-gradient(180deg,#fff,#f6f9fc)!important;
+  overflow:visible!important;
+}
+.curriculum-scroll-section>.container.curriculum-story,
+.curriculum-story{
+  display:grid!important;
+  grid-template-columns:.78fr 1.22fr!important;
+  gap:54px!important;
+  align-items:start!important;
+  overflow:visible!important;
+}
+.curriculum-sticky{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:130px!important;
+  display:grid!important;
+  gap:24px!important;
+  align-self:start!important;
+  height:auto!important;
+  z-index:3!important;
+}
+.curriculum-visual-shell{
+  position:relative!important;
+  width:100%!important;
+  height:520px!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  border-radius:26px!important;
+  background:#e8eef4!important;
+  box-shadow:0 26px 70px rgba(19,34,50,.11)!important;
+}
+.curriculum-visual-shell img{
+  width:100%!important;
+  height:100%!important;
+  display:block!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  transition:opacity .28s ease,transform .45s ease!important;
+}
+.curriculum-visual-shell.is-switching img{opacity:.25!important;transform:scale(1.02)!important}
+.curriculum-visual-label{
+  position:absolute!important;
+  left:20px!important;
+  right:20px!important;
+  bottom:20px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:14px 16px!important;
+  border-radius:16px!important;
+  background:rgba(255,255,255,.9)!important;
+  backdrop-filter:blur(14px)!important;
+  color:var(--primary)!important;
+  box-shadow:0 14px 35px rgba(12,28,45,.12)!important;
+}
+.curriculum-visual-label span{
+  width:38px!important;
+  height:38px!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 38px!important;
+  border-radius:50%!important;
+  background:var(--primary)!important;
+  color:#fff!important;
+  font-size:11px!important;
+}
+.curriculum-visual-label strong{font-size:17px!important;font-weight:600!important}
+.curriculum-sticky-copy p{color:var(--muted)!important;max-width:580px!important}
+.curriculum-scroll-cards{
+  display:grid!important;
+  gap:34px!important;
+  padding-bottom:30vh!important;
+  overflow:visible!important;
+  min-width:0!important;
+}
+.curriculum-scroll-card{
+  width:100%!important;
+  min-width:0!important;
+  min-height:540px!important;
+  padding:42px!important;
+  border-radius:28px!important;
+  background:rgba(255,255,255,.92)!important;
+  border:1px solid #e4eaf0!important;
+  box-shadow:0 22px 60px rgba(17,31,47,.06)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  opacity:.58!important;
+  transform:scale(.975)!important;
+  transition:opacity .35s ease,transform .35s ease,border-color .35s ease,box-shadow .35s ease!important;
+  scroll-margin-top:150px!important;
+  box-sizing:border-box!important;
+}
+.curriculum-scroll-card.is-active{
+  opacity:1!important;
+  transform:none!important;
+  border-color:rgba(36,68,117,.18)!important;
+  box-shadow:0 30px 75px rgba(17,31,47,.1)!important;
+}
+.course-card-head{display:flex!important;align-items:flex-start!important;gap:20px!important;margin-bottom:24px!important}
+.course-card-head>span{font-size:54px!important;line-height:.9!important;color:#dbe5ee!important;font-weight:600!important;letter-spacing:-.06em!important}
+.course-card-head small{display:block!important;color:var(--secondary)!important;font-size:10px!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.14em!important}
+.course-card-head h2{font-size:34px!important;font-weight:500!important;letter-spacing:-.035em!important;margin:5px 0 0!important}
+.curriculum-scroll-card>p{font-size:16px!important;color:var(--muted)!important;max-width:680px!important}
+.curriculum-scroll-card h4{margin:28px 0 10px!important;color:var(--primary)!important}
+
+/* Popup must always sit above sticky/translated page content. */
+.quick-contact-modal{position:fixed!important;inset:0!important;z-index:10000!important}
+.quick-contact-modal.open{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.quick-contact-modal:not(.open){pointer-events:none!important}
+
+@media(max-width:980px){
+  .curriculum-scroll-section>.container.curriculum-story,
+  .curriculum-story{grid-template-columns:1fr!important;gap:34px!important}
+  .curriculum-sticky{position:relative!important;top:auto!important;z-index:auto!important}
+  .curriculum-visual-shell{height:420px!important}
+  .curriculum-scroll-cards{padding-bottom:0!important}
+  .curriculum-scroll-card{min-height:auto!important}
+}
+@media(max-width:700px){
+  .curriculum-visual-shell{height:330px!important}
+  .curriculum-scroll-card{padding:28px 22px!important;border-radius:22px!important}
+  .course-card-head h2{font-size:28px!important}
+  .course-card-head>span{font-size:44px!important}
+}
+
+
+/* =========================================================
+   VLC v6 focused polish
+   - homepage video sits mid-page and has a real poster fallback
+   - one-field-per-row compact quick-contact popup, no inner scrollbar
+   - accreditation cards use the VLC accent colour and never crop logos
+   - Curriculum left pathway column stays sticky until the final course ends
+   ========================================================= */
+
+/* Mid-homepage boxed video with fallback poster. */
+.home-feature-video{
+  padding:92px 0!important;
+  background:linear-gradient(180deg,#f7fafc 0%,#fff 100%)!important;
+}
+.home-feature-video-frame{
+  position:relative!important;
+  width:100%!important;
+  aspect-ratio:16/9!important;
+  overflow:hidden!important;
+  border-radius:30px!important;
+  background:#10213a!important;
+  box-shadow:0 30px 80px rgba(18,35,54,.13)!important;
+  border:1px solid rgba(36,68,117,.08)!important;
+  isolation:isolate!important;
+}
+.home-feature-video-poster,
+.home-feature-video-player,
+.home-feature-video-player iframe{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+.home-feature-video-poster{
+  z-index:1!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  transition:opacity .28s ease,transform .45s ease!important;
+}
+.home-feature-video-player{z-index:2!important;background:#10213a!important}
+.home-feature-video-player iframe{display:block!important;border:0!important}
+.home-feature-video-play{
+  position:absolute!important;
+  z-index:4!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  min-height:62px!important;
+  padding:10px 22px 10px 10px!important;
+  border:1px solid rgba(255,255,255,.55)!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.95)!important;
+  color:var(--primary)!important;
+  box-shadow:0 18px 50px rgba(7,25,45,.24)!important;
+  backdrop-filter:blur(10px)!important;
+}
+.home-feature-video-play span{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--secondary);color:#fff;font-size:16px;padding-left:2px}
+.home-feature-video-play strong{font-size:14px;font-weight:650}
+.home-feature-video-frame.is-loading .home-feature-video-play{opacity:.78;pointer-events:none}
+.home-feature-video-frame.is-playing .home-feature-video-poster,
+.home-feature-video-frame.is-playing .home-feature-video-play{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.home-feature-video-status{position:absolute;z-index:5;left:18px;bottom:16px;padding:7px 11px;border-radius:999px;background:rgba(17,35,56,.78);color:#fff;font-size:11px;opacity:0;transform:translateY(5px);transition:.2s ease;pointer-events:none}
+.home-feature-video-frame.is-fallback .home-feature-video-status{opacity:1;transform:none}
+.home-feature-video-frame.is-fallback .home-feature-video-player{opacity:0;pointer-events:none}
+.home-feature-video-frame.is-fallback .home-feature-video-poster{opacity:1!important;visibility:visible!important}
+.home-feature-video-frame.is-fallback .home-feature-video-play{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+
+/* Accreditation & Partnerships: accent background + full uncropped logos. */
+.partner-directory-section{background:linear-gradient(180deg,#fff 0%,#f7fafc 100%)!important}
+.partner-directory-card{
+  min-height:240px!important;
+  background:var(--secondary)!important;
+  border-color:rgba(255,255,255,.24)!important;
+  box-shadow:0 20px 52px rgba(12,132,178,.16)!important;
+}
+.partner-directory-card:hover{border-color:rgba(255,255,255,.55)!important;box-shadow:0 28px 65px rgba(12,132,178,.24)!important}
+.partner-directory-card>a,.partner-directory-static{padding:28px!important;color:#fff!important}
+.partner-directory-card img{
+  display:block!important;
+  width:100%!important;
+  max-width:270px!important;
+  height:130px!important;
+  max-height:130px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  margin:auto!important;
+  flex:0 0 auto!important;
+}
+.partner-directory-card strong{color:#fff!important}
+.partner-directory-card span{color:rgba(255,255,255,.82)!important}
+
+/* Compact Get in Touch: one field in every row, no scrollbar inside the card. */
+.quick-contact-modal{
+  overflow-y:auto!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  padding:18px!important;
+}
+.quick-contact-modal::-webkit-scrollbar,.quick-contact-card::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.quick-contact-card{
+  width:min(520px,calc(100vw - 36px))!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding:28px 30px 26px!important;
+  border-radius:24px!important;
+}
+.quick-contact-card h2{font-size:clamp(32px,4vw,42px)!important;line-height:1.04!important;margin:2px 44px 7px 0!important}
+.quick-contact-card>p{margin:0 0 18px!important;line-height:1.5!important;font-size:14px!important}
+.quick-contact-fields{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+.quick-field,.quick-field-full{grid-column:1!important;gap:5px!important}
+.quick-field input,.quick-field textarea,.quick-field select{min-height:44px!important;padding:10px 12px!important;border-radius:11px!important}
+.quick-field textarea{min-height:82px!important;max-height:105px!important;resize:vertical!important}
+.quick-field-error{min-height:0!important;font-size:10px!important;line-height:1.25!important}
+.quick-field-error:empty{display:none!important}
+.quick-contact-message{margin-top:10px!important;padding:9px 11px!important}
+.quick-contact-submit{margin-top:12px!important;min-height:44px!important;width:100%!important}
+.quick-contact-close{right:14px!important;top:14px!important;width:36px!important;height:36px!important;font-size:23px!important}
+
+/* Curriculum: the complete left pathway block remains sticky until right-side courses finish. */
+.curriculum-scroll-section,
+.curriculum-scroll-section>.container,
+.curriculum-scroll-section>.container.curriculum-story,
+.curriculum-story{
+  overflow:visible!important;
+  contain:none!important;
+  transform:none!important;
+}
+.curriculum-story{position:relative!important;align-items:start!important}
+.curriculum-sticky{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:130px!important;
+  align-self:start!important;
+  height:max-content!important;
+  max-height:none!important;
+  margin:0!important;
+}
+.curriculum-scroll-cards{
+  padding-bottom:0!important;
+  margin-bottom:0!important;
+  align-self:stretch!important;
+}
+
+@media(max-width:980px){
+  .curriculum-sticky{position:relative!important;top:auto!important}
+  .home-feature-video{padding:68px 0!important}
+}
+@media(max-width:700px){
+  .home-feature-video{padding:54px 0!important}
+  .home-feature-video .container{width:calc(100% - 28px)!important}
+  .home-feature-video-frame{border-radius:22px!important}
+  .home-feature-video-play{min-height:54px!important;padding:8px 17px 8px 8px!important}
+  .home-feature-video-play span{width:38px;height:38px}
+  .quick-contact-modal{align-items:flex-start!important;padding:12px!important}
+  .quick-contact-card{width:100%!important;margin:auto!important;padding:24px 17px 20px!important;border-radius:20px!important}
+  .quick-contact-card h2{font-size:31px!important}
+}
+
+/* =========================================================
+   VLC v7 — definitive Curriculum sticky-left fix
+   The complete visual + “Scroll through each pathway” block
+   stays in view until the fourth course card has finished.
+   ========================================================= */
+@media (min-width:981px){
+  .curriculum-scroll-section,
+  .curriculum-scroll-section>.container,
+  .curriculum-scroll-section>.container.curriculum-story,
+  .curriculum-story,
+  .curriculum-scroll-cards{
+    overflow:visible!important;
+  }
+
+  .curriculum-story{
+    position:relative!important;
+    align-items:stretch!important;
+  }
+
+  /* Keep the whole left block shorter than the viewport. A sticky
+     element taller than the viewport cannot remain pinned correctly. */
+  .curriculum-sticky{
+    position:-webkit-sticky!important;
+    position:sticky!important;
+    top:116px!important;
+    align-self:start!important;
+    height:min(700px,calc(100vh - 136px))!important;
+    min-height:560px!important;
+    max-height:700px!important;
+    display:grid!important;
+    grid-template-rows:minmax(300px,1fr) auto!important;
+    gap:18px!important;
+    margin:0!important;
+    z-index:5!important;
+  }
+
+  .curriculum-visual-shell{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+
+  .curriculum-sticky-copy{
+    margin:0!important;
+    padding:0 2px 2px!important;
+  }
+  .curriculum-sticky-copy .eyebrow{margin-bottom:12px!important}
+  .curriculum-sticky-copy .section-title.sm{
+    margin:0 0 10px!important;
+    font-size:clamp(38px,3vw,50px)!important;
+    line-height:1.02!important;
+  }
+  .curriculum-sticky-copy p{
+    margin:0!important;
+    line-height:1.55!important;
+  }
+
+  /* JS fallback states. These make the behaviour deterministic even
+     when a browser/ancestor prevents native position:sticky. */
+  .curriculum-sticky.vlc-sticky-fixed{
+    position:fixed!important;
+    top:var(--vlc-sticky-top,116px)!important;
+    left:var(--vlc-sticky-left,0)!important;
+    width:var(--vlc-sticky-width,auto)!important;
+    bottom:auto!important;
+    margin:0!important;
+  }
+  .curriculum-sticky.vlc-sticky-ended{
+    position:absolute!important;
+    top:auto!important;
+    left:0!important;
+    bottom:0!important;
+    width:var(--vlc-sticky-width,auto)!important;
+    margin:0!important;
+  }
+
+  .curriculum-scroll-cards{
+    padding-bottom:0!important;
+    margin-bottom:0!important;
+  }
+}
+
+@media (max-width:980px){
+  .curriculum-sticky,
+  .curriculum-sticky.vlc-sticky-fixed,
+  .curriculum-sticky.vlc-sticky-ended{
+    position:relative!important;
+    inset:auto!important;
+    width:auto!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+}
+
+/* =========================================================
+   VLC v8 — Curriculum sticky column track fix
+   Keep the course cards permanently in column 2 even while
+   the left pathway panel is position:fixed/absolute.
+   ========================================================= */
+@media (min-width:981px){
+  .curriculum-scroll-section>.container.curriculum-story,
+  .curriculum-story{
+    display:grid!important;
+    grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)!important;
+    column-gap:54px!important;
+    position:relative!important;
+    align-items:stretch!important;
+    isolation:isolate!important;
+  }
+
+  /* Pin each side to its own grid track. position:fixed removes the
+     sticky panel from normal flow, so explicit placement prevents the
+     course column from jumping into/under the left track. */
+  .curriculum-sticky,
+  .curriculum-sticky.vlc-sticky-fixed,
+  .curriculum-sticky.vlc-sticky-ended{
+    grid-column:1!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+
+  .curriculum-scroll-cards{
+    grid-column:2!important;
+    grid-row:1!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    position:relative!important;
+    z-index:1!important;
+    box-sizing:border-box!important;
+  }
+
+  .curriculum-scroll-card{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+
+  /* The sticky visual stays above its own background only; it must not
+     visually cover the right-hand course track. */
+  .curriculum-sticky.vlc-sticky-fixed,
+  .curriculum-sticky.vlc-sticky-ended{
+    z-index:2!important;
+  }
+}
+
+@media (max-width:980px){
+  .curriculum-sticky,
+  .curriculum-scroll-cards{
+    grid-column:auto!important;
+    grid-row:auto!important;
+  }
+}

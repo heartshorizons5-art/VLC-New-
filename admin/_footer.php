@@ -1,1 +1,1 @@
-</main></div><script src="<?=h(base_url('assets/admin/admin.js'))?>"></script></body></html>
+</main></div><script src="<?=h(versioned_asset_url('assets/admin/admin.js'))?>"></script></body></html>

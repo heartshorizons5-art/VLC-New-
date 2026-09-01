@@ -51,3 +51,69 @@ function clean_filename(string $name): string {
     $name = preg_replace('/[^a-zA-Z0-9._-]+/', '-', $name) ?: 'file';
     return trim($name, '-.');
 }
+function clean_slug(string $value): string {
+    $value = strtolower(trim($value));
+    $value = preg_replace('/[^a-z0-9-]+/', '-', $value) ?: '';
+    $value = preg_replace('/-+/', '-', $value) ?: '';
+    return trim($value, '-');
+}
+
+/**
+ * Convert local VLC media paths into URLs that work whether VLC is installed at
+ * the domain root or in a subfolder such as http://localhost/vlc.
+ */
+function media_url(?string $value): string {
+    $value = trim((string)$value);
+    if ($value === '') return '';
+    if (preg_match('~^(?:data:|blob:|mailto:|tel:|#)~i', $value)) return $value;
+
+    // If an old/live absolute URL points at a file that exists in this local VLC
+    // uploads directory, prefer the local file automatically.
+    if (preg_match('#^https?://#i', $value)) {
+        $path = (string)(parse_url($value, PHP_URL_PATH) ?? '');
+        if (preg_match('~/(uploads/.+)$~i', $path, $m)) {
+            $relative = ltrim($m[1], '/');
+            if (is_file(ROOT_PATH . '/' . $relative)) return base_url($relative);
+        }
+        return $value;
+    }
+    if (str_starts_with($value, '//')) return $value;
+
+    $plain = ltrim($value, '/');
+    if (str_starts_with($plain, 'uploads/') || str_starts_with($plain, 'assets/')) return base_url($plain);
+    return $value;
+}
+
+function rewrite_local_media_urls(string $html): string {
+    if ($html === '') return $html;
+    $html = preg_replace_callback(
+        '/\b(src|poster|data-src|data-course-image|href)=(\"|\')([^\"\']+)(\2)/i',
+        function(array $m): string {
+            $url = $m[3];
+            $candidate = ltrim((string)(parse_url($url,PHP_URL_PATH) ?? $url), '/');
+            if (!str_starts_with($candidate,'uploads/') && !str_starts_with(ltrim($url,'/'),'uploads/') && !str_starts_with(ltrim($url,'/'),'assets/')) return $m[0];
+            return $m[1].'='.$m[2].h(media_url($url)).$m[4];
+        },
+        $html
+    ) ?? $html;
+    return preg_replace_callback(
+        '/url\((\"|\')?([^\)\"\']+)(\1)?\)/i',
+        function(array $m): string {
+            $url = trim($m[2]);
+            $path = (string)(parse_url($url,PHP_URL_PATH) ?? $url);
+            $plain = ltrim($path,'/');
+            if (!str_starts_with($plain,'uploads/') && !str_starts_with($plain,'assets/')) return $m[0];
+            return 'url('.h(media_url($url)).')';
+        },
+        $html
+    ) ?? $html;
+}
+
+/** Return an application asset URL with a filemtime version so replaced CSS/JS is never hidden by browser cache. */
+function versioned_asset_url(string $path): string {
+    $plain = ltrim($path, '/');
+    $url = base_url($plain);
+    $file = ROOT_PATH . '/' . $plain;
+    $v = is_file($file) ? (string)filemtime($file) : (string)time();
+    return $url . (str_contains($url, '?') ? '&' : '?') . 'v=' . rawurlencode($v);
+}

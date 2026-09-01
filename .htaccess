@@ -5,7 +5,7 @@ RewriteEngine On
 # Protect application internals.
 RewriteRule ^(?:app|config|content|storage)(?:/|$) - [F,L,NC]
 
-# Keep the existing .html URLs but execute the new PHP backend.
+# Keep the existing .html URLs and their existing PHP controllers exactly as before.
 RewriteRule ^index\.html$ index.php [L,QSA,NC]
 RewriteRule ^about\.html$ about.php [L,QSA,NC]
 RewriteRule ^my-vision\.html$ my-vision.php [L,QSA,NC]
@@ -15,6 +15,12 @@ RewriteRule ^curriculum\.html$ curriculum.php [L,QSA,NC]
 RewriteRule ^college-policies\.html$ college-policies.php [L,QSA,NC]
 RewriteRule ^contact\.html$ contact.php [L,QSA,NC]
 RewriteRule ^get-help\.html$ get-help.php [L,QSA,NC]
+
+# CMS pages created later in Admin > Pages.
+# Existing real files/directories always win, so current functionality is not replaced.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([A-Za-z0-9][A-Za-z0-9-]*)\.html$ page.php?slug=$1 [L,QSA,NC]
 
 <FilesMatch "^(?:\.env|composer\.(?:json|lock)|README-BACKEND\.txt)$">
   Require all denied
